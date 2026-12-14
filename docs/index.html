@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dream Car Racing EVO · HTML5 0.53</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>Dream Car Racing EVO · HTML5 0.53.2</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#9ccaff;color:white;font:600 14px system-ui;overflow:hidden;overscroll-behavior:none}main{position:fixed;inset:0;touch-action:none}#scene{display:block;width:100%;height:100%}header,footer{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:8px}header{top:max(14px,env(safe-area-inset-top))}footer{bottom:max(15px,env(safe-area-inset-bottom))}button,select,.hud{font:inherit;cursor:pointer;border:1px solid #fff5;color:white;background:#152338eb;border-radius:12px;box-shadow:0 3px 0 #10192c66;padding:0 13px;height:46px;display:flex;align-items:center;justify-content:center;touch-action:none}select{max-width:38vw;font-weight:700}button:active,button.on{background:#365275;transform:translateY(2px);box-shadow:none}button svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}nav{display:flex;gap:6px}.hud{cursor:default;gap:10px;letter-spacing:.06em;font-variant-numeric:tabular-nums}.hud span{color:#ffcf54;font:italic 900 19px Arial;letter-spacing:-1px}.hud b{font-size:14px}.pedal{height:66px;min-width:122px;gap:9px;text-transform:uppercase;font-weight:900;font-style:italic;letter-spacing:.05em;border-width:2px}.pedal.on{background:#fff;color:#142035}.pedal svg{width:23px;height:23px}#gas{background:#ffce45;color:#211b14;border-color:#fff5ad}#gas.on{background:#fff098}#hint{background:#122035d9;text-align:center;padding:9px 16px;border-radius:22px;font-size:13px;transition:opacity .3s}#overlay{position:absolute;inset:0;background:#111e305e;display:grid;place-content:center;text-align:center}#overlay[hidden]{display:none}#overlay article{background:#132136f5;border:1px solid #ffffff5c;border-radius:18px;padding:20px 30px}h1{margin:0 0 15px;font-size:24px}#resume{width:100%;background:#ffd34e;color:#152338}#meter{position:absolute;left:0;bottom:0;background:#ffcf54;height:4px}
 @media(max-width:620px),(max-height:480px){.hud span,#full{display:none}nav{gap:4px}button,select,.hud{padding:0 9px;height:42px;font-size:12px}.hud b{font-size:12px}header{gap:4px}select{width:34vw}.pedal{height:56px;min-width:94px}#hint{font-size:11px;padding:6px 10px}header,footer{left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right))}}
@@ -378,6 +378,15 @@ main{touch-action:auto}#scene{touch-action:none}.browsing>header,.browsing>foote
  main,#scene,#raceHUD,#overlay,#menus,#results{top:0;right:0;bottom:0;left:0}
 }
 
+/* v0.53.2: browser fullscreen fallback, not a change to the Flash stage. */
+main.viewport-fullscreen{position:fixed;inset:auto;left:var(--fullscreen-x,0px);top:var(--fullscreen-y,0px);width:var(--fullscreen-w,100vw);height:var(--fullscreen-h,100vh);height:var(--fullscreen-h,100dvh);overflow:hidden;z-index:9999}
+main.fullscreen-safe #menus,main.fullscreen-safe #overlay,main.fullscreen-safe #results{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#menuFull{position:absolute;right:8px;top:8px;z-index:10;width:44px;height:44px;padding:10px;min-height:0;color:#222;background:#fff;border:1px solid #999;border-radius:5px;box-shadow:none;touch-action:manipulation}
+#menuFull svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+#menuFull .exitFull,#menuFull[aria-pressed=true] .enterFull{display:none}
+#menuFull[aria-pressed=true] .exitFull{display:block}
+main.viewport-fullscreen #raceHUD.touch{--key:clamp(44px,min(9vw,calc(var(--fullscreen-h,100vh)*.16)),84px)}
+
 /* Do not paint an uninitialized menu, even during streamed HTML parsing. */
 main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 </style></head><body><main class="browsing booting">
@@ -433,6 +442,7 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 </section></div>
 <div hidden id="overlay"><article><h1 id="message">Paused</h1><p id="summary"></p><button class="primary" id="resume">Resume</button><button id="retry">Restart level</button><button id="editAgain">Garage</button><button id="choose">Map</button><div id="raceOptions" hidden><label><input type="checkbox" id="showBestRace" checked>Show your Best race</label><label><input type="checkbox" id="showLastRace" checked>Show your Last race</label></div><button id="full">Fullscreen</button><button id="quit">Main Menu</button></article></div>
 <div id="menus" class="paper">
+<button id="menuFull" hidden aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="enterFull" d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/><path class="exitFull" d="M3 9h6V3M21 9h-6V3M15 21v-6h6M9 21v-6H3"/></svg></button>
 
 <div class="sheet classic" id="sheet"><svg class="grid" aria-hidden="true" viewBox="0 0 800 600"><path fill="none" stroke="#e0e0e0" stroke-width="1" vector-effect="non-scaling-stroke" d="M20 0V600M40 0V600M60 0V600M80 0V600M100 0V600M120 0V600M140 0V600M160 0V600M180 0V600M200 0V600M220 0V600M240 0V600M260 0V600M280 0V600M300 0V600M320 0V600M340 0V600M360 0V600M380 0V600M400 0V600M420 0V600M440 0V600M460 0V600M480 0V600M500 0V600M520 0V600M540 0V600M560 0V600M580 0V600M600 0V600M620 0V600M640 0V600M660 0V600M680 0V600M700 0V600M720 0V600M740 0V600M760 0V600M780 0V600M0 20H800M0 40H800M0 60H800M0 80H800M0 100H800M0 120H800M0 140H800M0 160H800M0 180H800M0 200H800M0 220H800M0 240H800M0 260H800M0 280H800M0 300H800M0 320H800M0 340H800M0 360H800M0 380H800M0 400H800M0 420H800M0 440H800M0 460H800M0 480H800M0 500H800M0 520H800M0 540H800M0 560H800M0 580H800"/></svg>
 <div class="page" id="garage" hidden>
@@ -485,7 +495,7 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 <label>Camera<select id="camera"><option value="1">Standard</option><option value="0.8">Wide</option><option value="1.18">Close</option></select></label></div><p>Display rate limits rendering. Physics stays at 420 steps per second.</p></div>
 <div id="help" class="page" hidden><button data-go="options">Settings</button><h1>Controls</h1><div class="form">
 <label>Accelerate <kbd>W &nbsp; / &nbsp; ↑</kbd></label><label>Brake and reverse <kbd>S &nbsp; / &nbsp; ↓</kbd></label><label>Lean back <kbd>A &nbsp; / &nbsp; ←</kbd></label><label>Lean forward <kbd>D &nbsp; / &nbsp; →</kbd></label><label>Restart <kbd>R</kbd></label><label>Pause or back <kbd>P &nbsp; / &nbsp; Esc</kbd></label></div><p>Hold a lean button in the air to rotate the car. On touchscreens, hold a pedal and a lean button together.</p></div>
-<div id="credits" class="page" hidden><h1>Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.53</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
+<div id="credits" class="page" hidden><h1>Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.53.2</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
 <button id="back" hidden>Back</button>
 </div></div>
 </main><script>
@@ -10532,7 +10542,7 @@ function optimizeShocks(){
 }
 
 let mapPage=0,zoom=1,rotation=0;
-function fit(){ $('sheet').style.setProperty('--fit',Math.min(innerWidth/800,innerHeight/600)) }
+function fit(){const [w,h]=fullscreenStageSize('menus');$('sheet').style.setProperty('--fit',Math.min(w/800,h/600))}
 // provdcr3 Levels.ctor and isUnlockedLevel (406, 383). Stored scores are percentages.
 function bestMetersFor(n){return Math.floor(best(n)*finishFlag*.3+1e-8)}
 function requiredMeters(index){return index===0?0:index===1?650:1000}
@@ -10578,7 +10588,7 @@ function updateView(){
 }
 function wireUI(){
  $('lockBack').onclick=closeTrackLock;
- fit();window.addEventListener('resize',fit);
+ fit();
  $('previous').onclick=()=>{mapPage=Math.max(0,mapPage-1);mapCards()};$('next').onclick=()=>{mapPage=Math.min(Math.ceil(order.length/3)-1,mapPage+1);mapCards()};
  $('rate').textContent=$('fps').value+' FPS';
  $('rate').onclick=()=>{$('fps').value=$('fps').value==='60'?'30':'60';$('fps').onchange();$('rate').textContent=$('fps').value+' FPS'};
@@ -10978,10 +10988,11 @@ function endRace(reason){
  $('endAirCash').textContent=coins(run.airCoins)+' c.';$('endAir').textContent=run.airCount+' x Air Time';
  $('endFlipCash').textContent=coins(run.flipCoins)+' c.';$('endFlip').textContent=run.flips+' x Flip';
  $('distRecord').hidden=practice||!run.distanceShown;$('jumpRecord').hidden=!record;
- $('results').hidden=false;
+ $('results').hidden=false;fitResults();
 }
+function fitResults(){const [w,h]=fullscreenStageSize('results');$('endCard').style.setProperty('--endFit',Math.min(1.35,w/500,h/396))}
 function initResults(){
- const fitResult=()=>$('endCard').style.setProperty('--endFit',Math.min(1.35,innerWidth/500,innerHeight/396));fitResult();window.addEventListener('resize',fitResult)
+ fitResults();
  $('endGarage').onclick=()=>{const reason=run.reason;toEditor(reason)};
  $('endRetry').onclick=reset;
  $('endMenu').onclick=()=>show(practice?'home':'courses')
@@ -11713,6 +11724,82 @@ function drawReplays(mount,zoom,alpha){
  }
 }
 
+// Native fullscreen when a user gesture permits it; viewport fullscreen for iOS.
+// The fallback cannot hide browser chrome. It follows VisualViewport as Safari
+// shows/hides its bars, keeping the original stage proportions and safe-area HUD.
+const fullscreenOrientation=window.matchMedia?.('(orientation: landscape)');
+let fauxFullscreen=false,autoFullscreen=false,fullscreenBusy=false,lastLandscape=null;
+function nativeFullscreen(){return !!document.fullscreenElement}
+function fullscreenActive(){return fauxFullscreen||nativeFullscreen()}
+function landscapeFullscreen(){return fullscreenOrientation?.matches??(innerWidth>innerHeight)}
+function viewportFullscreenSize(){
+ const v=window.visualViewport;
+ if(v&&Number.isFinite(v.width)&&Number.isFinite(v.height)&&v.width>0&&v.height>0&&Math.abs(v.scale-1)<.01)
+  return [v.width,v.height,v.offsetLeft||0,v.offsetTop||0];
+ return [innerWidth,innerHeight,0,0]
+}
+function fullscreenStageSize(id){
+ if(fullscreenActive()&&id&&!$(id).hidden){
+  const b=$(id).getBoundingClientRect();if(b.width>0&&b.height>0)return [b.width,b.height]
+ }
+ return fullscreenActive()?viewportFullscreenSize().slice(0,2):[innerWidth,innerHeight]
+}
+function refreshFullscreenControls(){
+ const active=fullscreenActive(),label=active?'Exit fullscreen':'Fullscreen';
+ $('full').hidden=false;$('full').textContent=label;
+ $('full').setAttribute('aria-pressed',String(active));
+ $('menuFull').hidden=page!=='home'||!touchMode;
+ $('menuFull').setAttribute('aria-label',label);$('menuFull').setAttribute('title',label);
+ $('menuFull').setAttribute('aria-pressed',String(active));
+ main.classList.toggle('viewport-fullscreen',fauxFullscreen);
+ main.classList.toggle('fullscreen-safe',active&&touchMode)
+}
+function layoutFullscreen(){
+ refreshFullscreenControls();
+ if(fauxFullscreen){
+  const [w,h,x,y]=viewportFullscreenSize();
+  for(const [k,v] of [['w',w],['h',h],['x',x],['y',y]])main.style.setProperty('--fullscreen-'+k,v+'px');
+ }
+ fit();fitResults();resize()
+}
+function setFauxFullscreen(value,automatic=false){
+ fauxFullscreen=value;autoFullscreen=value&&automatic;layoutFullscreen()
+}
+async function toggleFullscreen(){
+ if(fullscreenBusy)return;
+ if(fauxFullscreen){setFauxFullscreen(false);return}
+ if(nativeFullscreen()){
+  try{await document.exitFullscreen()}catch{}finally{layoutFullscreen()}
+  return
+ }
+ fullscreenBusy=true;
+ try{
+  if(document.fullscreenEnabled&&typeof document.documentElement?.requestFullscreen==='function'){
+   try{await document.documentElement.requestFullscreen();if(nativeFullscreen())return}catch{}
+  }
+  setFauxFullscreen(true)
+ }finally{fullscreenBusy=false;layoutFullscreen()}
+}
+function syncFullscreenOrientation(){
+ const landscape=landscapeFullscreen(),changed=lastLandscape!==landscape;
+ lastLandscape=landscape;
+ if(!fullscreenBusy){
+  if(autoFullscreen&&(!landscape||!touchMode)){setFauxFullscreen(false);return}
+  if(changed&&touchMode&&landscape&&!fullscreenActive()){setFauxFullscreen(true,true);return}
+ }
+ layoutFullscreen()
+}
+function initFullscreen(){
+ $('full').onclick=$('menuFull').onclick=toggleFullscreen;
+ document.addEventListener('fullscreenchange',()=>{if(nativeFullscreen()){fauxFullscreen=false;autoFullscreen=false}layoutFullscreen()});
+ window.addEventListener('resize',syncFullscreenOrientation);
+ window.addEventListener('orientationchange',syncFullscreenOrientation);
+ fullscreenOrientation?.addEventListener?.('change',syncFullscreenOrientation);
+ window.visualViewport?.addEventListener?.('resize',layoutFullscreen);
+ window.visualViewport?.addEventListener?.('scroll',layoutFullscreen);
+ syncFullscreenOrientation()
+}
+
 const $=id=>document.getElementById(id),attr=(el,k,v)=>el.setAttribute(k,v),move=(el,t)=>attr(el,'transform',t),use=(n,id)=>'<use id="'+id+'" href="#s'+n+'" xlink:href="#s'+n+'"/>',tr=(x,y)=>'translate('+x+' '+y+')';
 const palette={
 5:[1003,'#94b9d4','#6196a5','#704939','#47352f','#70af45','#b1e660'],
@@ -11857,10 +11944,10 @@ function driveInput(touch){
  if(run?.waiting)$('hint').textContent=touch?'Tap to start':'Press any key to continue...'
 }
 driveInput(touchMode);
-coarseInput?.addEventListener?.('change',event=>driveInput(event.matches));
+coarseInput?.addEventListener?.('change',event=>{driveInput(event.matches);lastLandscape=null;syncFullscreenOrientation()});
 document.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch'&&!touchMode)driveInput(true);
- if(e.pointerType==='mouse'&&touchMode&&!coarseInput?.matches&&!touches.size)driveInput(false)
+ if(e.pointerType==='touch'&&!touchMode){driveInput(true);lastLandscape=null;syncFullscreenOrientation()}
+ if(e.pointerType==='mouse'&&touchMode&&!coarseInput?.matches&&!touches.size){driveInput(false);if(autoFullscreen)setFauxFullscreen(false);else layoutFullscreen()}
 },true);
 function resize(){
  if(page||!raceCoordinatesFinite(h))return;
@@ -12213,7 +12300,7 @@ function show(name){
   $('garageBack').textContent=practice?'Sandbox':(order.indexOf(mode)+1)+'. '+courses[mode][0];
   gMode('move');updateView()
  }
- $('back').hidden=name==='home'||name==='garage';$('menus').scrollTop=0;
+ $('back').hidden=name==='home'||name==='garage';$('menus').scrollTop=0;refreshFullscreenControls();fit();
  if(name==='courses')mapCards();
  if(name==='records'){
   $('saveInfo').textContent='Furthest point on each course. '+(stored?'Saved in this browser.':'Storage unavailable. Records last for this session.')+(storageRecovery?' '+storageRecovery:'');
@@ -12300,13 +12387,10 @@ window.addEventListener('keydown',e=>{
  if(!e.repeat&&['KeyP','Escape'].includes(e.code))toggle()
 });
 window.addEventListener('keyup',e=>{if(bindings[e.code]||/^Key[A-Z]$/.test(e.code)){keys.delete(e.code);controls()}});
-if(!document.fullscreenEnabled)$('full').hidden=true;
-$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()};
-window.addEventListener('resize',resize);
 function blurGame(){if(!page&&started&&!paused)setPause(true);else release()}
 window.addEventListener('blur',blurGame);
 window.addEventListener('pagehide',saveBest);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)blurGame()});
-initReplayOptions();initAudio();initGarage();wireUI();initResults();show('home');main.classList.remove('booting');requestAnimationFrame(loop)
+initReplayOptions();initAudio();initGarage();wireUI();initResults();show('home');initFullscreen();main.classList.remove('booting');requestAnimationFrame(loop)
 
 </script></body></html>
