@@ -485,18 +485,34 @@ main:not(.browsing) #scene, #raceHUD.touch #touchPad{touch-action:none;-webkit-t
 .padFocused{outline:3px solid #168bff!important;outline-offset:2px!important;box-shadow:0 0 0 2px #fff,0 0 10px 4px #168bff99!important}
 .padFocused.padAdjusting{outline-color:#ffb000!important;box-shadow:0 0 0 2px #fff,0 0 10px 4px #ffb00099!important}
 
-/* Contextual controller guide, independent of the scaled original stage. */
-#padHints{position:fixed;z-index:2147483645;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:96vw;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;padding:4px 8px;border-radius:5px;background:#182638e8;color:#fff;font:600 11px/1.25 system-ui,Arial,sans-serif;pointer-events:none;box-shadow:0 1px 4px #0004}
+/* Extend the SWF's static 20-unit grid, without expanding its interactive stage. */
+#fullMenuGrid{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:white}
+.paper:has(>#sheet.classic){background:white}
+.paper:has(>#sheet.classic)>#fullMenuGrid{display:block}
+#sheet.classic{background:transparent}
+#sheet.classic>.grid{display:none}
+/* Controller guide uses the original RKF font, tutorial key art and panel palette. */
+#padHints{position:fixed;z-index:2147483645;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:96vw;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;padding:4px 7px;border:1px solid #aaa;border-radius:0;background:#eee;color:#111;font:normal 14px/1.15 RKF,Arial,sans-serif;pointer-events:none;box-shadow:inset 0 1px 4px #0002}
 #padHints[hidden]{display:none}
-#padHints span{white-space:nowrap}#padHints kbd{display:inline-block;border:1px solid #a7b9d3;border-radius:3px;padding:1px 4px;font:inherit;background:#354963;color:#fff}
-#padHints[data-context=garage],#padHints[data-context=toolbar]{top:max(4px,env(safe-area-inset-top));bottom:auto;max-width:min(96vw,570px)}
+#padHints .padHintItem{display:flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+#padHints .padHintLabel{display:flex;align-items:center;gap:3px;min-width:0}
+#padHints kbd{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px 3px;font:inherit;color:white;flex:none}
+#padHints kbd b{position:relative;font:normal 13px/1 RKF,Arial,sans-serif;z-index:1;white-space:nowrap}
+#padHints .padKeyArt{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#padHints .padHintArt{display:inline-flex;align-items:center;gap:1px}
+#padHints .padActionArt{width:14px;height:17px;flex:none}
+#padHints[data-context=garage],#padHints[data-context=toolbar]{top:var(--padGuideTop,max(4px,env(safe-area-inset-top)));left:var(--padGuideLeft,50%);bottom:auto;max-width:min(96vw,570px,var(--padGuideWidth,570px))}
 #padHints[data-context=lesson]{bottom:12px}
 body.padInput #lesson svg{display:none}
-@media(max-height:450px){#padHints{font-size:10px;gap:2px 5px;padding:2px 5px}#padHints[data-context=garage],#padHints[data-context=toolbar]{max-width:48vw;top:3px}}
+#padHints.padGuideSide{width:var(--padGuideWidth);top:50%;transform:translate(-50%,-50%);flex-direction:column;align-items:stretch;gap:4px;padding:7px}
+#padHints.padGuideSide .padHintItem{white-space:normal;flex-wrap:wrap;gap:2px 5px}
+#padHints.padGuideSide .padHintLabel{flex-wrap:wrap}
+@media(max-height:450px){#padHints{font-size:12px;gap:2px 5px;padding:3px 5px}#padHints kbd{height:18px;min-width:18px}#padHints kbd b{font-size:11px}#padHints .padActionArt{width:12px;height:14px}#padHints[data-context=garage]:not(.padGuideSide),#padHints[data-context=toolbar]:not(.padGuideSide){max-width:min(48vw,var(--padGuideWidth,570px))}}
+@media(max-width:500px){#padHints{font-size:12px}#padHints kbd{height:19px;min-width:19px}#padHints kbd b{font-size:12px}}
 
-#padHints[data-context=garage],#padHints[data-context=toolbar]{top:var(--padGuideTop,max(4px,env(safe-area-inset-top)));left:var(--padGuideLeft,50%);max-width:min(96vw,570px,var(--padGuideWidth,570px))}
-#padHints.padGuideSide{width:var(--padGuideWidth);top:50%;transform:translate(-50%,-50%);flex-direction:column;align-items:flex-start;gap:6px;padding:8px}#padHints.padGuideSide span{white-space:normal}
-
+#padHints.padGuideSide{font-size:var(--padGuideFont,14px)}
+#padHints.padGuideSide kbd{height:var(--padGuideKey,21px);min-width:var(--padGuideKey,21px)}
+#padHints.padGuideSide kbd b{font-size:inherit}
 /* Visual-only layer controls use the unused row in the part title. */
 #garage #partLayers{position:absolute;left:68px;right:149px;top:33px;display:flex;gap:4px}
 #garage #partLayers[hidden]{display:none}
@@ -556,6 +572,7 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 </section></div>
 <div hidden id="overlay"><article><h1 id="message" data-loc="paused">Paused</h1><p id="summary"></p><button class="primary" id="resume" data-loc="resume">Resume</button><button id="retry" data-loc="restart_level">Restart level</button><button id="editAgain" data-loc="garage">Garage</button><button id="choose" data-loc="map">Map</button><div id="raceOptions" hidden><label><input type="checkbox" id="showBestRace" checked><span data-loc="show_best_race">Show your Best race</span></label><label><input type="checkbox" id="showLastRace" checked><span data-loc="show_last_race">Show your Last race</span></label></div><label class="raceEngineOption"><input type="checkbox" id="raceEngine" checked><span data-loc="engine_sound">Engine sound</span></label><button id="full">Fullscreen</button><button id="quit" data-loc="back_hint">Main Menu</button></article></div>
 <div id="menus" class="paper">
+<svg id="fullMenuGrid" aria-hidden="true" viewBox="0 0 800 600" preserveAspectRatio="none"><defs><pattern id="menuGridTile" x="-10" y="-10" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 0V20 M0 10H20" fill="none" stroke="#e0e0e0" stroke-width="1" vector-effect="non-scaling-stroke"/></pattern></defs><rect id="menuGridFill" x="0" y="0" width="800" height="600" fill="url(#menuGridTile)"/></svg>
 
 <div class="sheet classic" id="sheet"><svg class="grid" aria-hidden="true" viewBox="0 0 800 600"><path fill="none" stroke="#e0e0e0" stroke-width="1" vector-effect="non-scaling-stroke" d="M20 0V600M40 0V600M60 0V600M80 0V600M100 0V600M120 0V600M140 0V600M160 0V600M180 0V600M200 0V600M220 0V600M240 0V600M260 0V600M280 0V600M300 0V600M320 0V600M340 0V600M360 0V600M380 0V600M400 0V600M420 0V600M440 0V600M460 0V600M480 0V600M500 0V600M520 0V600M540 0V600M560 0V600M580 0V600M600 0V600M620 0V600M640 0V600M660 0V600M680 0V600M700 0V600M720 0V600M740 0V600M760 0V600M780 0V600M0 20H800M0 40H800M0 60H800M0 80H800M0 100H800M0 120H800M0 140H800M0 160H800M0 180H800M0 200H800M0 220H800M0 240H800M0 260H800M0 280H800M0 300H800M0 320H800M0 340H800M0 360H800M0 380H800M0 400H800M0 420H800M0 440H800M0 460H800M0 480H800M0 500H800M0 520H800M0 540H800M0 560H800M0 580H800"/></svg>
 <div class="page" id="garage" hidden>
@@ -623,7 +640,7 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 <label>Camera<select id="camera"><option value="1">Standard</option><option value="0.8">Wide</option><option value="0.6">Very Wide</option><option value="1.18">Close</option></select></label></div><p>Display rate limits rendering. Physics stays at 420 steps per second.</p></div>
 <div id="help" class="page" hidden><button data-go="options">Settings</button><h1>Controls</h1><div class="form">
 <label>Accelerate <kbd>W &nbsp; / &nbsp; ↑</kbd></label><label>Brake and reverse <kbd>S &nbsp; / &nbsp; ↓</kbd></label><label>Lean back <kbd>A &nbsp; / &nbsp; ←</kbd></label><label>Lean forward <kbd>D &nbsp; / &nbsp; →</kbd></label><label>Restart <kbd>R</kbd></label><label>Pause or back <kbd>P &nbsp; / &nbsp; Esc</kbd></label></div><p>Hold a lean button in the air to rotate the car. On touchscreens, hold a pedal and a lean button together.</p><h2>Game controller</h2><p id="padStatus" role="status" style="font:14px Arial,sans-serif;overflow-wrap:anywhere">Checking controller…</p><div class="form"><label>Accelerate <kbd>RT</kbd></label><label>Brake and reverse <kbd>LT</kbd></label><label>Lean <kbd>Left stick / D-pad</kbd></label><label>Boost <kbd>A</kbd></label><label>Rotate wing / turbine <kbd>LB / RB</kbd></label><label>Angle actuator <kbd>X / B</kbd></label><label>Pneumatic shock <kbd>Y</kbd></label><label>Pause / resume <kbd>Menu</kbd></label><label>Restart <kbd>View</kbd></label></div><div style="margin:12px 0"><button id="padMapStart" type="button">Configure controller</button> <button id="padMapReset" type="button">Forget custom mapping</button><p id="padMapPrompt" role="status" style="font:14px Arial,sans-serif;overflow-wrap:anywhere">For a detected but unsupported controller, configure its buttons and axes here.</p><div id="padMapActions" hidden><button id="padMapSkip" type="button">Skip action</button> <button id="padMapFinish" type="button">Save mapping</button> <button id="padMapCancel" type="button">Cancel</button></div><p id="padRaw" style="font:12px monospace;overflow-wrap:anywhere"></p></div><p>Connect an Xbox controller, click the game, press a controller button, then release the controls before driving. The live status above shows detection and input. If the API is blocked, use a direct HTTPS page in Chrome or Edge. The table shows the default Xbox layout. Custom mappings can use any physical button or axis. During setup use the left stick for leaning; release each control between steps. Special-part buttons use the default V/B, X/C and Z key assignments. Menus and dialogs: use the left stick or D-pad to move the blue selection, A to activate, B to back out. For sliders, press A, adjust left/right, then A to accept or B to cancel; LB/RB also adjusts. Garage: right stick pans the camera independently of the left-stick cursor; View switches between toolbar selection and the free cursor; use A to drag or place parts, X to delete, Y for precision / detach, LB/RB to zoom or adjust, LT/RT to scroll. Use the in-game keyboard, color and option pickers with A. For nonstandard controllers, map the additional cursor up/down and four garage camera directions. Native browser file pickers and fullscreen may still require a real mouse or touch click.</p></div>
-<div id="credits" class="page" hidden><h1 data-loc="credits">Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.54.20.74</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
+<div id="credits" class="page" hidden><h1 data-loc="credits">Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.54.20.77</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
 <button id="back" hidden data-loc="back">Back</button>
 </div></div>
 </main><div id="padHints" hidden aria-hidden="true"></div><script>
@@ -11809,7 +11826,15 @@ function askDesignReset(kind){
  $('clearAsk').textContent=kind==='layers'?loc('reset_layers_ask','Are you sure you want to reset part layering?'):kind==='default'?loc('default_design_ask','Are you sure you want to load the default design?'):loc('clear_design_ask','Are you sure you want to clear the design?');
  $('clearDialog').hidden=false;$('clearNo').focus?.()
 }
-function fit(){ $('sheet').style.setProperty('--fit',Math.min(innerWidth/800,innerHeight/600)) }
+function fit(){
+ const scale=Math.min(innerWidth/800,innerHeight/600);$('sheet').style.setProperty('--fit',scale);
+ // Continue the original 20-unit grid from the centered stage into the letterbox.
+ if(scale>0){const w=innerWidth/scale,h=innerHeight/scale,x=(800-w)/2,y=(600-h)/2;
+  $('fullMenuGrid').setAttribute('viewBox',`${x} ${y} ${w} ${h}`);
+  for(const [k,v] of Object.entries({x,y,width:w,height:h}))$('menuGridFill').setAttribute(k,v);
+ }
+ if(typeof padHintsPosition==='function')padHintsPosition();
+}
 // provdcr3 Levels.ctor and isUnlockedLevel (406, 383). Stored scores are percentages.
 function bestMetersFor(n){return Math.floor(best(n)*finishFlag*.3+1e-8)}
 function requiredMeters(index){return index===0?0:index===1?650:1000}
@@ -14113,7 +14138,7 @@ function padHintsUpdate(p){
  const k=(code,i,label)=>padHintButton(p,code,i,label,context==='race'||context==='lesson'),a=k('Space',0,'A'),b=k('KeyC',1,'B'),x=k('KeyX',2,'X'),y=k('KeyZ',3,'Y'),lb=k('KeyV',4,'LB'),rb=k('KeyB',5,'RB'),lt=k('KeyS',6,'LT'),rt=k('KeyW',7,'RT'),menu=k('PadPause',9,'Menu'),view=k('PadRetry',8,'View');
  const custom=!!padProfile(p),nav=custom?'Mapped directions':'D-pad / LS',cam=custom?'Mapped camera':'RS';
  const pair=(key,label)=>[key,label];let items=[];
- if(context==='garage')items=[pair(nav,'Cursor'),pair(a,'Place / drag'),pair(x,'Delete'),pair(y,'Precision'),pair(cam,'Camera'),pair(lb+'/'+rb,'Zoom / rotate'),pair(view,'Toolbar'),pair(b,'Back')];
+ if(context==='garage')items=[pair(nav,'Cursor'),pair(a,'Place / drag'),pair(x,'Delete'),pair(y,'Precision'),pair(cam,'Camera'),pair(lb+'/'+rb,'Zoom'),pair(view,'Toolbar'),pair(b,'Back')];
  else if(context==='toolbar')items=[pair(nav,'Select'),pair(a,'Activate'),pair(cam,'Camera'),pair(view,'Cursor'),pair(b,'Back')];
  else if(context==='courses')items=[pair('← / →','Levels'),pair('↑ / ↓','Info / level'),pair(a,'Select'),pair(b,'Back')];
  else if(context==='lesson')items=[pair(rt,'Accelerate'),pair(lt,'Brake'),pair(nav,'Lean'),pair(a,'Boost'),pair(menu,'Pause')];
@@ -14122,7 +14147,17 @@ function padHintsUpdate(p){
  else if(context==='tutorial')items=[pair(a,'Continue'),pair(b,'Back')];
  else if(context==='home')items=[pair(nav,'Select'),pair(a,'Confirm')];
  else if(context!=='race')items=padUI.navRange?[pair('← / →','Adjust'),pair(a,'Accept'),pair(b,'Cancel')]:[pair(nav,'Select'),pair(a,'Confirm'),pair(b,'Back')];
- el.replaceChildren(...items.map(([key,label])=>{const span=document.createElement('span'),kbd=document.createElement('kbd');kbd.textContent=key;span.append(kbd,document.createTextNode(' '+label));return span}));
+ // Reuse the original Flash driving tutorial's raised key artwork, and the
+ // actual garage / race symbols where they describe the corresponding action.
+ const icons={Zoom:[[652,'-16 -16 32 32'],[650,'-16 -16 32 32']],Rotate:[[654,'-16 -16 32 32'],[656,'-16 -16 32 32']],Boost:[[406,'-20 -95 40 99']],Pause:[[1189,'-1 -1 38 38']]};
+ const ns='http://www.w3.org/2000/svg';
+ function guideArt(id,box,cls){const svg=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');svg.setAttribute('viewBox',box);svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls);u.setAttribute('href','#s'+id);svg.append(u);return svg}
+ el.replaceChildren(...items.map(([key,label])=>{const span=document.createElement('span'),kbd=document.createElement('kbd'),wide=key.length>2;
+  const cap=guideArt(wide?664:662,wide?'-46.5 0 87 41':'0 0 40.5 41','padKeyArt');cap.setAttribute('preserveAspectRatio','none');
+  const name=document.createElement('b');name.textContent=key;kbd.append(cap,name);
+  const caption=document.createElement('span');caption.className='padHintLabel';caption.textContent=label;
+  if(icons[label]){const art=document.createElement('i');art.className='padHintArt';for(const [id,box] of icons[label])art.append(guideArt(id,box,'padActionArt'));caption.append(art)}
+  span.className='padHintItem';span.append(kbd,document.createTextNode(' '),caption);return span}));
  el.dataset.context=context;const parent=padUIParent();if(el.parentNode!==parent)parent.appendChild(el);el.hidden=!items.length;padHintsPosition();
  padHintText('boostCaption','Boost ('+a+')');
  padHintText('upgrade',loc('one_part_upgrade','One-Part Upgrade').replace(/\s*\([^)]*\)\s*$/,''));
@@ -14131,13 +14166,14 @@ function padHintsUpdate(p){
 }
 function padHintsPosition(){
  const el=$('padHints');if(!el||el.hidden)return;
- el.style.removeProperty('--padGuideTop');el.style.removeProperty('--padGuideLeft');el.style.removeProperty('--padGuideWidth');el.classList.remove('padGuideSide');
+ for(const prop of ['--padGuideTop','--padGuideLeft','--padGuideWidth','--padGuideFont','--padGuideKey'])el.style.removeProperty(prop);el.classList.remove('padGuideSide');
  if(!['garage','toolbar'].includes(el.dataset.context))return;
  const sheet=$('sheet').getBoundingClientRect();
- if(sheet.left>=125&&sheet.height>=260){el.classList.add('padGuideSide');el.style.setProperty('--padGuideLeft',Math.floor(sheet.left/2)+'px');el.style.setProperty('--padGuideWidth',Math.floor(sheet.left-16)+'px');return}
- if(sheet.top>=65)return;
+ if(sheet.left>=125&&sheet.height>=260){el.classList.add('padGuideSide');el.style.setProperty('--padGuideLeft',Math.floor(sheet.left/2)+'px');el.style.setProperty('--padGuideWidth',Math.floor(sheet.left-16)+'px');const font=Math.max(12,Math.min(22,14*sheet.width/800));el.style.setProperty('--padGuideFont',font+'px');el.style.setProperty('--padGuideKey',Math.round(font*1.5)+'px');return}
+ if(sheet.top>=el.offsetHeight+16){el.style.setProperty('--padGuideTop',Math.floor(sheet.top-el.offsetHeight-8)+'px');return}
  const left=$('gHelp').getBoundingClientRect(),right=$('driveIt').getBoundingClientRect(),title=$('garageBack').getBoundingClientRect();
  el.style.setProperty('--padGuideTop',Math.max(4,Math.ceil(title.bottom+4))+'px');
+ el.style.setProperty('--padGuideLeft',((left.right+right.left)/2)+'px');
  el.style.setProperty('--padGuideWidth',Math.max(110,Math.floor(right.left-left.right-16))+'px');
 }
 if(typeof document.elementFromPoint==='function'){
