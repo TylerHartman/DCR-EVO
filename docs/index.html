@@ -576,8 +576,8 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 <label>Modern Ground<input id="texturedGroundOption" type="checkbox" style="width:18px;height:18px;accent-color:#1362b6"></label>
 <label>Camera<select id="camera"><option value="1">Standard</option><option value="0.8">Wide</option><option value="1.18">Close</option></select></label></div><p>Display rate limits rendering. Physics stays at 420 steps per second.</p></div>
 <div id="help" class="page" hidden><button data-go="options">Settings</button><h1>Controls</h1><div class="form">
-<label>Accelerate <kbd>W &nbsp; / &nbsp; ↑</kbd></label><label>Brake and reverse <kbd>S &nbsp; / &nbsp; ↓</kbd></label><label>Lean back <kbd>A &nbsp; / &nbsp; ←</kbd></label><label>Lean forward <kbd>D &nbsp; / &nbsp; →</kbd></label><label>Restart <kbd>R</kbd></label><label>Pause or back <kbd>P &nbsp; / &nbsp; Esc</kbd></label></div><p>Hold a lean button in the air to rotate the car. On touchscreens, hold a pedal and a lean button together.</p></div>
-<div id="credits" class="page" hidden><h1 data-loc="credits">Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.54.20.46</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
+<label>Accelerate <kbd>W &nbsp; / &nbsp; ↑</kbd></label><label>Brake and reverse <kbd>S &nbsp; / &nbsp; ↓</kbd></label><label>Lean back <kbd>A &nbsp; / &nbsp; ←</kbd></label><label>Lean forward <kbd>D &nbsp; / &nbsp; →</kbd></label><label>Restart <kbd>R</kbd></label><label>Pause or back <kbd>P &nbsp; / &nbsp; Esc</kbd></label></div><p>Hold a lean button in the air to rotate the car. On touchscreens, hold a pedal and a lean button together.</p><h2>Xbox controller</h2><div class="form"><label>Accelerate <kbd>RT</kbd></label><label>Brake and reverse <kbd>LT</kbd></label><label>Lean <kbd>Left stick / D-pad</kbd></label><label>Boost <kbd>A</kbd></label><label>Rotate wing / turbine <kbd>LB / RB</kbd></label><label>Angle actuator <kbd>X / B</kbd></label><label>Pneumatic shock <kbd>Y</kbd></label><label>Pause / resume <kbd>Menu</kbd></label><label>Restart <kbd>View</kbd></label></div><p>Connect a standard-mapped controller, press a button to make it visible to the browser, then release the controls before driving. Special-part buttons use the default V/B, X/C and Z key assignments. Garage and menus use keyboard, mouse or touch.</p></div>
+<div id="credits" class="page" hidden><h1 data-loc="credits">Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.54.20.48</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
 <button id="back" hidden data-loc="back">Back</button>
 </div></div>
 </main><script>
@@ -9747,6 +9747,7 @@ function assembleDesign(h,d){
  h.manPart.q423=stat(842,seat.level);h.manPart.q1025=stat(846,seat.level);h.manPart.q564=stat(843,seat.level);
  const solidFlags=solidFrameFlags(d.map(q=>({t:q.t,ids:q.pts.map(find)})).filter(p=>struct(p.t)||angular(p.t)),joints.length);
  const solidParts=new Map(d.filter(q=>struct(q.t)||angular(q.t)).map((q,i)=>[q,solidFlags[i]]));
+ const supportEligible=new Set();
  const bars=[],springs=[],rims=[],all=[...body,head],hubs=wheels.map(w=>node(w.pts[0])),supports=c.q1974.q1974;
  c.q728=[];c.q1315=[];c.q228=[];c.q941=c.q580=c.q385=false;
  for(const q of links){
@@ -9763,12 +9764,13 @@ function assembleDesign(h,d){
    const sub={...c.q819[0].q995};group(sub,[a,b],[l]);
    const s={...c.q819[0],angle:Math.atan2(b.y-a.y,b.x-a.x),kVibr0:stat(825,q.level),refOsnBl:l,q1822:a,q2397:b,q1470:null,osnbl:l,q995:sub,length:l.l};
    springs.push(s);
+   if(solidParts.get(q))supportEligible.add(l);
    if(q.t===4){l.kfr=(q.stretch??100)/100;l.q2050=l.l*l.kfr}
    if(q.t===10){
     l.kfr=clamp((q.stretch??200)/100,1.1,stat(829,q.level));l.q2050=l.l*l.kfr;
     const air={s,q,latched:false};
     s.updateRl=()=>{
-     const stretch=state.controlsEnabled!==false&&(q.fixKey?air.latched:keys.has(partKeyCode(q.key0,'Z')));
+     const stretch=state.controlsEnabled!==false&&(q.fixKey?air.latched:keyHeld(partKeyCode(q.key0,'Z')));
      l.q119=pneumaticLength(l.q119,s.length,l.q2050,stat(828,q.level),stretch)
     };
     state.air.push(air);c.q728.push(s)
@@ -9778,6 +9780,7 @@ function assembleDesign(h,d){
    const bar=shape({...template,d0:a,d1:b});
    if(!solidParts.get(q))bar.f=50; // Machine.createCon (796): non-solid frame overrides hub stiffness.
    bars.push(bar);
+   if(solidParts.get(q))supportEligible.add(bar);
    // resetVugRot reads osnbl every physics substep.
    if(q.t===0)driver.osnbl=bar;
    if(q.t===6||q.t===7){
@@ -9843,7 +9846,11 @@ function assembleDesign(h,d){
   group(w.q1884,[],bars.concat(elastic).filter(incident));
   w.q399=springs.filter(s=>incident(s.osnbl));
  });
- c.q1974.q1974=suspensionSupports(body,hubs,bars,[...c.q819,...c.q728],supports[0]);
+ // SWF Machine.addWheelSupportsForAr (1218) and isWhereSolidToManFramePart (1139)
+ // require the shock AND its two supporting links to be marked solid-to-man.
+ // Articulated subassemblies still receive normal spring and frame forces.
+ c.q1974.q1974=suspensionSupports(body,hubs,bars.filter(l=>supportEligible.has(l)),
+  [...c.q819,...c.q728].filter(s=>supportEligible.has(s.osnbl)),supports[0]);
  c.q1815=ws;
  group(g,all,[...core,...rims,...elastic]);group(rig,[...body,head],[...core,...elastic]);
  group(solid,[...body,head],core);group(lever,body,[...bars,...elastic]);
@@ -9923,7 +9930,7 @@ function assignedPartKey(car,code){
  return d?.some((fallback,i)=>partKeyCode(q['key'+i],fallback)===code)})
 }
 function turnInput(q,right,left){
- return keys.has(partKeyCode(q.key1,right))?1:keys.has(partKeyCode(q.key0,left))?-1:0
+ return keyHeld(partKeyCode(q.key1,right))?1:keyHeld(partKeyCode(q.key0,left))?-1:0
 }
 function specialParts(h,enabled=true){
  h.build.controlsEnabled=enabled;
@@ -13481,9 +13488,48 @@ const palette={
 // Fixed Sandbox World XML: graphtype=3 (City).
 0:[985,null,null,'#625564','#333333','#333333','#625564']};
 let W,H,h,points,last,mode,road,camX,camY,acc=0,prevTime=0,paused=false,ended=false,dirty=true,edgeAt=-1,started=false;
-const keys=new Set(),touches=new Map();
+const keys=new Set(),touches=new Map(),padCodes=new Set();
+let padIndex=null,padArmed=false,padLast=new Set(),padUsed=false;
+function keyHeld(code){return keys.has(code)||padCodes.has(code)}
+// Standard Gamepad API mapping (Xbox-compatible). Digital inputs deliberately
+// share the original SWF driving actions, not new solver parameters.
+function readPadCodes(pad){
+ const b=i=>!!pad.buttons[i]?.pressed||(pad.buttons[i]?.value||0)>=.35;
+ const x=pad.axes[0]||0, codes=new Set();
+ for(const [on,code] of [[b(7),'KeyW'],[b(6),'KeyS'],[x<-.30||b(14),'KeyA'],[x>.30||b(15),'KeyD'],[b(0),'Space'],[b(4),'KeyV'],[b(5),'KeyB'],[b(2),'KeyX'],[b(1),'KeyC'],[b(3),'KeyZ'],[b(9),'PadPause'],[b(8),'PadRetry']])if(on)codes.add(code);
+ return codes
+}
+function clearPadInput(){padCodes.clear();padArmed=false;padLast.clear()}
+function pollGamepad(){
+ let pad=null;
+ try{
+  const list=Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.connected&&p.mapping==='standard');
+  pad=list.find(p=>p.index===padIndex)||list[0]||null
+ }catch{}
+ if(!pad||pad.index!==padIndex){
+  const lost=padIndex!==null&&padUsed,hadInput=padCodes.size>0;
+  clearPadInput();padIndex=pad?.index??null;padUsed=false;
+  if(lost&&!page&&started&&!paused)setPause(true);
+  else if(hadInput)controls();
+ }
+ if(!pad||document.hidden||!document.hasFocus()){const hadInput=padCodes.size>0;clearPadInput();if(hadInput)controls();return}
+ const next=readPadCodes(pad);
+ if(page||!$('results').hidden||!$('tutorial').hidden){const hadInput=padCodes.size>0;clearPadInput();if(hadInput)controls();if(page)padUsed=false;return}
+ // Require neutral after entering a race, focus loss, reset or a controller swap.
+ if(!padArmed){if(!next.size){padArmed=true;padLast.clear()}return}
+ const edge=code=>next.has(code)&&!padLast.has(code);
+ if(next.size)padUsed=true;
+ if(edge('PadPause')){toggle();return}
+ if(edge('PadRetry')&&!ended){reset();return}
+ if(paused){padLast=next;return}
+ for(const code of next)if(!padLast.has(code)&&!keys.has(code)&&/^Key[A-Z]$/.test(code))togglePneumatics(h,code);
+ const changed=padCodes.size!==next.size||[...padCodes].some(code=>!next.has(code));
+ padCodes.clear();for(const code of next)padCodes.add(code);
+ padLast=next;if(changed)controls()
+}
 function pressed(k){
  for(const code of keys)if(bindings[code]===k)return true;
+ for(const code of padCodes)if(bindings[code]===k)return true;
  for(const value of touches.values())if(value===k)return true;
  return false
 }
@@ -13839,7 +13885,7 @@ function controls(){
  for(let id of ['gas','brake','left','right','boost'])$(id).classList.toggle('on',pressed(id));
  if(!page&&!paused&&['gas','brake','boost','left','right'].some(pressed)){beginDriving();$('hint').style.opacity=0}
 }
-function release(){keys.clear();touches.clear();controls()}
+function release(){keys.clear();touches.clear();clearPadInput();controls()}
 function setPause(value,reason){
  paused=value;ended=!!reason;
  if(value)saveBest();
@@ -13856,7 +13902,7 @@ function raceCoordinatesFinite(sim){
  return sim.q2099.q497.every(finite)&&(!sim.manPart.q1859||sim.manPart.q1786.q497.every(finite))
 }
 function loop(t){
- try{raceFrame(t)}catch(error){
+ try{pollGamepad();raceFrame(t)}catch(error){
   console.error('DCR EVO race frame failed',error);
   if(!page){
    recording=null;acc=0;started=false;
@@ -14225,7 +14271,7 @@ window.addEventListener('keydown',e=>{
  if(!page&&!paused&&e.code!=='Escape')beginDriving();
  const customKey=!page&&!paused&&assignedPartKey(carDesign,e.code);
  if(!page&&!paused&&(/^Key[A-Z]$/.test(e.code)||bindings[e.code])){
-  if(!e.repeat&&!keys.has(e.code))togglePneumatics(h,e.code);
+  if(!e.repeat&&!keyHeld(e.code))togglePneumatics(h,e.code);
   keys.add(e.code);e.preventDefault();
  }
  if(page==='garage'&&!e.target?.matches?.('input,select')){
