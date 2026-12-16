@@ -575,7 +575,7 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 <button id="optimize" data-loc-title="optimize_shocks_hint" title="Optimize the position of shock absorbers" data-loc="optimize_shocks">Optimize Shocks pos.</button>
 <label class="paint"><span data-loc="color">Color: </span><input id="paint" type="color" value="#d7b790"></label>
 <div class="checks" id="backgroundTips" hidden><label><input type="checkbox" id="hints" checked><span data-loc="background_tips"> Background tips</span></label></div>
-<div class="actions" hidden><button id="gUndo">Undo</button><button id="gRedo">Redo</button><button id="defaults">Reset</button></div><div class="fileTools"><button id="saveDialog" data-loc-title="save_hint" title="Save the car" aria-label="Save"><svg viewBox="-.5 -.5 41 41" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#s1380"/></svg></button><button id="loadDialog" data-loc-title="load_hint" title="Load a car" aria-label="Load"><svg viewBox="-.5 -.5 41 41" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#s1405"/></svg></button><button id="garageEye" type="button" title="Toggle part transparency · Right-click: reset layering" aria-label="Garage transparency" aria-pressed="true"><svg viewBox="-.5 -.5 41 41" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="5" fill="#eee" stroke="#777" stroke-width="1.5"/><path d="M4 5H36M5 5V35" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M6 20Q20 5 34 20Q20 35 6 20Z" fill="white" stroke="#333" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="#555"/><circle cx="18" cy="18" r="2" fill="white"/><path class="eyeSlash" d="M7 7L33 33" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/></svg></button><button id="mapBack" data-loc-title="back_hint" title="Back to Main Menu" aria-label="Main Menu"><svg viewBox="-.5 -.5 41 41" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#s1033"/></svg></button></div>
+<div class="actions" hidden><button id="gUndo">Undo</button><button id="gRedo">Redo</button><button id="defaults">Reset</button></div><div class="fileTools"><button id="saveDialog" data-loc-title="save_hint" title="Save the car" aria-label="Save"><svg viewBox="-.5 -.5 41 41" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#s1380"/></svg></button><button id="loadDialog" data-loc-title="load_hint" title="Load a car" aria-label="Load"><svg viewBox="-.5 -.5 41 41" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#s1405"/></svg></button><button id="garageEye" type="button" title="Toggle part transparency · Right-click: reset layering" aria-label="Garage transparency" aria-pressed="true"><svg viewBox="-.5 -.5 41 41" aria-hidden="true"><path d="M40 40L0 40L0 0L40 0L40 40Z" fill="#ffffff" fill-rule="evenodd"/><path d="M40 40L0 40L0 0L40 0L40 40Z" stroke="#666666" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"/><path d="M6 20Q20 5 34 20Q20 35 6 20Z" fill="white" stroke="#333" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="#555"/><circle cx="18" cy="18" r="2" fill="white"/><path class="eyeSlash" d="M7 7L33 33" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/></svg></button><button id="mapBack" data-loc-title="back_hint" title="Back to Main Menu" aria-label="Main Menu"><svg viewBox="-.5 -.5 41 41" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#s1033"/></svg></button></div>
 </div></div></div>
 <div id="tutorial" hidden role="dialog" aria-label="Building tutorial" tabindex="0"></div>
 <div id="clearDialog" hidden role="dialog" aria-modal="true" aria-labelledby="clearAsk"><section><p id="clearAsk">Are you sure you want to clear the design?</p><div class="actions"><button id="clearYes" data-loc="yes">Yes</button><button id="clearNo" data-loc="no">No</button></div></section></div>
@@ -623,7 +623,7 @@ main.booting{background:#ddd}main.booting>#menus{visibility:hidden}
 <label>Camera<select id="camera"><option value="1">Standard</option><option value="0.8">Wide</option><option value="0.6">Very Wide</option><option value="1.18">Close</option></select></label></div><p>Display rate limits rendering. Physics stays at 420 steps per second.</p></div>
 <div id="help" class="page" hidden><button data-go="options">Settings</button><h1>Controls</h1><div class="form">
 <label>Accelerate <kbd>W &nbsp; / &nbsp; ↑</kbd></label><label>Brake and reverse <kbd>S &nbsp; / &nbsp; ↓</kbd></label><label>Lean back <kbd>A &nbsp; / &nbsp; ←</kbd></label><label>Lean forward <kbd>D &nbsp; / &nbsp; →</kbd></label><label>Restart <kbd>R</kbd></label><label>Pause or back <kbd>P &nbsp; / &nbsp; Esc</kbd></label></div><p>Hold a lean button in the air to rotate the car. On touchscreens, hold a pedal and a lean button together.</p><h2>Game controller</h2><p id="padStatus" role="status" style="font:14px Arial,sans-serif;overflow-wrap:anywhere">Checking controller…</p><div class="form"><label>Accelerate <kbd>RT</kbd></label><label>Brake and reverse <kbd>LT</kbd></label><label>Lean <kbd>Left stick / D-pad</kbd></label><label>Boost <kbd>A</kbd></label><label>Rotate wing / turbine <kbd>LB / RB</kbd></label><label>Angle actuator <kbd>X / B</kbd></label><label>Pneumatic shock <kbd>Y</kbd></label><label>Pause / resume <kbd>Menu</kbd></label><label>Restart <kbd>View</kbd></label></div><div style="margin:12px 0"><button id="padMapStart" type="button">Configure controller</button> <button id="padMapReset" type="button">Forget custom mapping</button><p id="padMapPrompt" role="status" style="font:14px Arial,sans-serif;overflow-wrap:anywhere">For a detected but unsupported controller, configure its buttons and axes here.</p><div id="padMapActions" hidden><button id="padMapSkip" type="button">Skip action</button> <button id="padMapFinish" type="button">Save mapping</button> <button id="padMapCancel" type="button">Cancel</button></div><p id="padRaw" style="font:12px monospace;overflow-wrap:anywhere"></p></div><p>Connect an Xbox controller, click the game, press a controller button, then release the controls before driving. The live status above shows detection and input. If the API is blocked, use a direct HTTPS page in Chrome or Edge. The table shows the default Xbox layout. Custom mappings can use any physical button or axis. During setup use the left stick for leaning; release each control between steps. Special-part buttons use the default V/B, X/C and Z key assignments. Menus and dialogs: use the left stick or D-pad to move the blue selection, A to activate, B to back out. For sliders, press A, adjust left/right, then A to accept or B to cancel; LB/RB also adjusts. Garage: right stick pans the camera independently of the left-stick cursor; View switches between toolbar selection and the free cursor; use A to drag or place parts, X to delete, Y for precision / detach, LB/RB to zoom or adjust, LT/RT to scroll. Use the in-game keyboard, color and option pickers with A. For nonstandard controllers, map the additional cursor up/down and four garage camera directions. Native browser file pickers and fullscreen may still require a real mouse or touch click.</p></div>
-<div id="credits" class="page" hidden><h1 data-loc="credits">Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.54.20.72</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
+<div id="credits" class="page" hidden><h1 data-loc="credits">Credits</h1><p><strong>Dream Car Racing EVO</strong><br>Original game and artwork by RoKo0</p><p>HTML5 port &nbsp; • &nbsp; Version 0.54.20.74</p><p>Includes offline campaign and sandbox driving, advanced vehicle parts, named car saves and embedded audio. Multiplayer, level editor and complete Flash parity remain unfinished.</p></div>
 <button id="back" hidden data-loc="back">Back</button>
 </div></div>
 </main><div id="padHints" hidden aria-hidden="true"></div><script>
@@ -11646,7 +11646,7 @@ function initGarage(){
  };
  el.onwheel=e=>{e.preventDefault();if(pending>=0){turn-=Math.sign(e.deltaY)*Math.PI/12;preview(gCoord(e))}else garageZoom(e.deltaY<0?1:-1)};
  $('garageEye').onclick=toggleGarageTransparency;
- $('garageEye').oncontextmenu=e=>{e.preventDefault();resetVisualLayers()};
+ $('garageEye').oncontextmenu=e=>{e.preventDefault();askDesignReset('layers')};
  $('partFront').onclick=()=>moveVisualLayer(true);$('partBack').onclick=()=>moveVisualLayer(false);
  $('gUndo').onclick=()=>historyStep(undo,redo);$('gRedo').onclick=()=>historyStep(redo,undo);
  
@@ -11804,8 +11804,9 @@ function wireGarageZoomButton(id,dir){
 function stopGarageCameraInput(){stopGarageHold();stopGarageKeys()}
 let designResetKind='clear';
 function askDesignReset(kind){
- stopGarageCameraInput();gMode();designResetKind=kind;
- $('clearAsk').textContent=kind==='default'?loc('default_design_ask','Are you sure you want to load the default design?'):loc('clear_design_ask','Are you sure you want to clear the design?');
+ if(kind==='layers'&&(drag||!$('clearDialog').hidden))return;
+ stopGarageCameraInput();if(kind!=='layers')gMode();designResetKind=kind;
+ $('clearAsk').textContent=kind==='layers'?loc('reset_layers_ask','Are you sure you want to reset part layering?'):kind==='default'?loc('default_design_ask','Are you sure you want to load the default design?'):loc('clear_design_ask','Are you sure you want to clear the design?');
  $('clearDialog').hidden=false;$('clearNo').focus?.()
 }
 function fit(){ $('sheet').style.setProperty('--fit',Math.min(innerWidth/800,innerHeight/600)) }
@@ -11897,6 +11898,7 @@ function wireUI(){
  $('clearYes').onclick=()=>{
   if($('clearDialog').hidden)return;
   $('clearNo').onclick();
+  if(designResetKind==='layers'){resetVisualLayers();return}
   const isDefault=designResetKind==='default';
   if(gSet(isDefault?stock:[piece(0,[[0,0],[100,-1]])],isDefault?10:0)){
    data[sandboxDraftActive?'sandboxCar':'currentCar']='';if(!practice)data.active=copy(design);persist();
@@ -14018,7 +14020,7 @@ function padUINavTick(root,s,now,edge){
   else padUIBack();
  }else if(edge('Menu')&&!page&&paused&&$('results').hidden&&!padUI.panel)padUIClick($('resume'));
  else if(edge('View')&&!page&&paused&&!ended&&$('results').hidden&&!padUI.panel)padUIClick($('retry'));
- else if(edge('X')&&page==='garage'&&padUI.focus===$('garageEye'))resetVisualLayers();
+ else if(edge('X')&&page==='garage'&&padUI.focus===$('garageEye'))askDesignReset('layers');
  else if(edge('A')){
   const el=padUI.focus;
   if(padUI.navRange){padUI.navRange.el.classList.remove('padAdjusting');padUI.navRange=null}
@@ -14059,7 +14061,7 @@ function padUITick(p,next,now=performance.now()){
  if(page==='garage'&&!padUI.held&&!drag){const hit=padUIHit();setGarageHover(pending<0&&garageCameraAllowed()&&$('drawing').contains(hit)?garageHits({target:hit,clientX:padUI.x,clientY:padUI.y})[0]:null)}
  if(a.size||padUI.last.size)padUICursor();
  if(edge('B'))padUIBack();else if(edge('Menu')&&!page&&paused&&$('results').hidden&&!padUI.panel)padUIClick($('resume'));else if(edge('View')&&!page&&paused&&!ended&&$('results').hidden&&!padUI.panel)padUIClick($('retry'));
- else if(edge('X')&&page==='garage'&&garageCameraAllowed()&&!padUI.panel&&!padUI.held){const hit=padUIHit();if($('garageEye').contains(hit))resetVisualLayers();else if($('drawing').contains(hit))deleteHighlightedPart()}
+ else if(edge('X')&&page==='garage'&&garageCameraAllowed()&&!padUI.panel&&!padUI.held){const hit=padUIHit();if($('garageEye').contains(hit))askDesignReset('layers');else if($('drawing').contains(hit))deleteHighlightedPart()}
  else if(edge('A'))padUIStart(shift);
  if(!a.has('A')&&padUI.last.has('A'))padUIRelease(false,shift);
  const repeat=['LB','RB','LT','RT'].find(k=>a.has(k));if(repeat&&(edge(repeat)||now>=padUI.repeatAt)&&!padUI.held){if(repeat==='LB'||repeat==='RB')padUIWheel(repeat==='LB'?1:-1);else padUIScroll(repeat==='LT'?-1:1);padUI.repeatAt=now+100}
